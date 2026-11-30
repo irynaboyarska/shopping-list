@@ -67,6 +67,17 @@ class ItemsService {
     );
   }
 
+  Future<List<PriceRecord>> getPriceHistory(int itemId) async {
+    final db = await DatabaseHelper.instance.database;
+    final rows = await db.query(
+      'price_history',
+      where: 'item_id = ?',
+      whereArgs: [itemId],
+      orderBy: 'changed_at DESC, id DESC',
+    );
+    return rows.map(PriceRecord.fromMap).toList();
+  }
+
   Future<void> deleteItem(int itemId) async {
     final db = await DatabaseHelper.instance.database;
     await db.delete('items', where: 'id = ?', whereArgs: [itemId]);

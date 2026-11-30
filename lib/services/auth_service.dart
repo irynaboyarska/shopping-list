@@ -101,6 +101,57 @@ class AuthService {
     return User.fromMap(rows.first);
   }
 
+  Future<void> deleteAccount({
+    required int userId,
+    required String password,
+  }) async {
+    final db = await DatabaseHelper.instance.database;
+
+    final rows = await db.query(
+      'users',
+      where: 'id = ?',
+      whereArgs: [userId],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      throw AuthException('Користувача не знайдено');
+    }
+
+    final user = User.fromMap(rows.first);
+    if (user.passwordHash != _hash(user.email, password)) {
+      throw AuthException('Невірний пароль');
+    }
+
+    await db.transaction((txn) async {
+      await txn.rawDelete(
+        '''
+        DELETE FROM price_history WHERE item_id IN (
+          SELECT i.id FROM items i
+          JOIN shopping_lists l ON l.id = i.list_id
+          WHERE l.user_id = ?
+        )
+      ''',
+        [userId],
+      );
+      await txn.rawDelete(
+        '''
+        DELETE FROM items WHERE list_id IN (
+          SELECT id FROM shopping_lists WHERE user_id = ?
+        )
+      ''',
+        [userId],
+      );
+      await txn.delete(
+        'shopping_lists',
+        where: 'user_id = ?',
+        whereArgs: [userId],
+      );
+      await txn.delete('users', where: 'id = ?', whereArgs: [userId]);
+    });
+
+    await logout();
+  }
+
   Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_sessionKey);

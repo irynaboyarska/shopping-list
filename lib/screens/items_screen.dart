@@ -4,6 +4,7 @@ import '../models/item.dart';
 import '../models/shopping_list.dart';
 import '../services/items_service.dart';
 import 'item_form_screen.dart';
+import 'price_history_screen.dart';
 
 class ItemsScreen extends StatefulWidget {
   final ShoppingList list;
@@ -80,6 +81,12 @@ class _ItemsScreenState extends State<ItemsScreen> {
     await _load();
   }
 
+  void _openHistory(Item item) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => PriceHistoryScreen(item: item)));
+  }
+
   String _money(double value) => value.toStringAsFixed(2);
 
   Widget _buildSummary() {
@@ -138,10 +145,21 @@ class _ItemsScreenState extends State<ItemsScreen> {
       ),
       subtitle: Text(lines.join('\n')),
       isThreeLine: lines.length > 1,
-      trailing: IconButton(
-        icon: const Icon(Icons.delete_outline),
-        tooltip: 'Видалити',
-        onPressed: () => _delete(item),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (item.price != null)
+            IconButton(
+              icon: const Icon(Icons.show_chart),
+              tooltip: 'Історія цін',
+              onPressed: () => _openHistory(item),
+            ),
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            tooltip: 'Видалити',
+            onPressed: () => _delete(item),
+          ),
+        ],
       ),
       onTap: () => _openForm(item),
     );

@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../models/shopping_list.dart';
 import '../models/user.dart';
-import '../services/auth_service.dart';
 import '../services/shopping_service.dart';
 import 'items_screen.dart';
-import 'login_screen.dart';
+import 'profile_screen.dart';
 
 class ListsScreen extends StatefulWidget {
   final User user;
@@ -35,13 +34,10 @@ class _ListsScreenState extends State<ListsScreen> {
     });
   }
 
-  Future<void> _logout() async {
-    await AuthService.instance.logout();
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-      (route) => false,
-    );
+  void _openProfile() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => ProfileScreen(user: widget.user)));
   }
 
   Future<void> _createList() async {
@@ -105,9 +101,9 @@ class _ListsScreenState extends State<ListsScreen> {
         title: const Text('Мої списки'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Вийти',
-            onPressed: _logout,
+            icon: const Icon(Icons.account_circle_outlined),
+            tooltip: 'Профіль',
+            onPressed: _openProfile,
           ),
         ],
       ),
